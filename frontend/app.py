@@ -1,12 +1,3 @@
-"""
-frontend/app.py
-─────────────────────────────────────────────────────────────────
-Document Q&A — Streamlit Frontend  (dark-purple theme)
-
-Run:
-  streamlit run frontend/app.py
-"""
-
 import sys
 from pathlib import Path
 
@@ -17,162 +8,356 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 st.set_page_config(
-    page_title="DocMind · Q&A",
-    page_icon="🧠",
+    page_title="DocMind",
+    page_icon="⬡",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# ── Global CSS ────────────────────────────────────────────────────
+if "page" not in st.session_state:
+    st.session_state.page = "upload"
+
 st.markdown("""
 <style>
-/* ── Base ── */
-html, body, [data-testid="stAppViewContainer"] {
-    background: #0D0D1A;
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+
+/* ── Reset & Base ─────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, [data-testid="stApp"], [data-testid="stAppViewContainer"] {
+    background-color: #09090b !important;
+    color: #e4e4e7 !important;
+    font-family: 'DM Sans', sans-serif !important;
 }
 
-/* ── Sidebar ── */
+/* ── Sidebar ──────────────────────────────────── */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #12122A 0%, #1A1030 60%, #0D0D1A 100%);
-    border-right: 1px solid rgba(124,58,237,0.25);
+    background: #0f0f11 !important;
+    border-right: 1px solid #27272a !important;
 }
-[data-testid="stSidebar"] .block-container { padding-top: 1.5rem; }
+[data-testid="stSidebar"] > div:first-child {
+    padding-top: 1.5rem;
+}
+[data-testid="stSidebarCollapseButton"] { display: none !important; }
 
-/* ── Radio nav pills ── */
-div[data-testid="stRadio"] label {
-    display:       flex;
-    align-items:   center;
-    gap:           10px;
-    padding:       10px 16px;
-    border-radius: 12px;
-    margin-bottom: 4px;
-    font-size:     0.95rem;
-    font-weight:   500;
-    cursor:        pointer;
-    transition:    background 150ms ease, color 150ms ease;
-    color:         #A89EC9;
-}
-div[data-testid="stRadio"] label:hover {
-    background: rgba(124,58,237,0.15);
-    color:      #E2E8F0;
-}
-div[data-testid="stRadio"] [aria-checked="true"] + div label,
-div[data-testid="stRadio"] label:has(input:checked) {
-    background: rgba(124,58,237,0.30);
-    color:      #C4B5FD;
-    font-weight: 600;
+/* ── Typography ───────────────────────────────── */
+h1,h2,h3,h4 {
+    font-family: 'Syne', sans-serif !important;
+    letter-spacing: -0.02em;
 }
 
-/* ── Buttons ── */
-div.stButton > button {
-    border-radius: 10px;
-    border:        1px solid rgba(124,58,237,0.4);
-    background:    rgba(124,58,237,0.12);
-    color:         #C4B5FD;
-    font-weight:   600;
-    transition:    all 150ms ease;
+/* ── Buttons ──────────────────────────────────── */
+.stButton > button {
+    font-family: 'DM Sans', sans-serif !important;
+    font-weight: 500 !important;
+    border-radius: 8px !important;
+    border: 1px solid #3f3f46 !important;
+    background: #18181b !important;
+    color: #a1a1aa !important;
+    transition: all 0.15s ease !important;
+    letter-spacing: 0.01em;
 }
-div.stButton > button:hover {
-    background:    rgba(124,58,237,0.30);
-    border-color:  #7C3AED;
-    transform:     translateY(-1px);
-    box-shadow:    0 4px 20px rgba(124,58,237,0.3);
+.stButton > button:hover {
+    border-color: #eab308 !important;
+    color: #eab308 !important;
+    background: rgba(234,179,8,0.06) !important;
 }
-div.stButton > button[kind="primary"] {
-    background:  linear-gradient(135deg,#7C3AED,#5B21B6);
-    border:      none;
-    color:       #fff;
+.stButton > button[kind="primary"] {
+    background: #eab308 !important;
+    border-color: #eab308 !important;
+    color: #09090b !important;
+    font-weight: 700 !important;
 }
-div.stButton > button[kind="primary"]:hover {
-    background:  linear-gradient(135deg,#8B5CF6,#6D28D9);
-    box-shadow:  0 4px 24px rgba(124,58,237,0.5);
-}
-
-/* ── Metrics ── */
-[data-testid="stMetric"] {
-    background:    rgba(124,58,237,0.08);
-    border:        1px solid rgba(124,58,237,0.2);
-    border-radius: 12px;
-    padding:       12px 16px;
-}
-[data-testid="stMetricValue"] { color: #C4B5FD; font-weight: 700; }
-[data-testid="stMetricLabel"] { color: #A89EC9; font-size: 0.8rem; }
-
-/* ── Expander ── */
-details {
-    border:        1px solid rgba(124,58,237,0.25) !important;
-    border-radius: 12px !important;
-    background:    rgba(124,58,237,0.05) !important;
+.stButton > button[kind="primary"]:hover {
+    background: #ca8a04 !important;
+    border-color: #ca8a04 !important;
+    color: #09090b !important;
 }
 
-/* ── Alerts ── */
-[data-testid="stAlert"] { border-radius: 10px; }
+/* ── Inputs ───────────────────────────────────── */
+.stTextInput > div > div > input,
+.stTextArea textarea,
+.stMultiSelect > div > div {
+    background: #18181b !important;
+    border: 1px solid #3f3f46 !important;
+    border-radius: 8px !important;
+    color: #e4e4e7 !important;
+    font-family: 'DM Sans', sans-serif !important;
+}
+.stTextInput > div > div > input:focus,
+.stTextArea textarea:focus {
+    border-color: #eab308 !important;
+    box-shadow: 0 0 0 2px rgba(234,179,8,0.15) !important;
+}
 
-/* ── Chat messages ── */
+/* ── Chat input ───────────────────────────────── */
+/* Strip all Streamlit wrapper styles */
+[data-testid="stChatInput"],
+[data-testid="stChatInput"]:focus-within,
+[data-testid="stChatInput"] > div,
+[data-testid="stChatInput"] > div:focus-within {
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+}
+
+/* Flat, sharp textarea */
+[data-testid="stChatInput"] textarea {
+    background: #111113 !important;
+    border: none !important;
+    border-top: 1px solid #27272a !important;
+    border-bottom: 1px solid #27272a !important;
+    color: #e4e4e7 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+    font-family: 'DM Sans', sans-serif !important;
+    font-size: 0.9rem !important;
+    padding: 14px 16px !important;
+    transition: border-color 0.15s ease !important;
+    caret-color: #eab308 !important;
+}
+[data-testid="stChatInput"] textarea:focus,
+[data-testid="stChatInput"] textarea:focus-visible {
+    border-top-color: #eab308 !important;
+    border-bottom-color: #eab308 !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+[data-testid="stChatInput"] textarea::placeholder {
+    color: #3f3f46 !important;
+}
+
+/* Kill any focus outline on any child */
+[data-testid="stChatInput"] *:focus,
+[data-testid="stChatInput"] *:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Submit button — sharp square, yellow */
+[data-testid="stChatInputSubmitButton"] {
+    background: #eab308 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    transition: background 0.15s ease !important;
+}
+[data-testid="stChatInputSubmitButton"]:hover {
+    background: #ca8a04 !important;
+}
+
+/* ── Chat messages ────────────────────────────── */
 [data-testid="stChatMessage"] {
-    border-radius: 14px;
-    border:        1px solid rgba(124,58,237,0.15);
-    background:    rgba(26,26,46,0.7);
+    background: #18181b !important;
+    border: 1px solid #27272a !important;
+    border-radius: 12px !important;
+    padding: 1rem !important;
 }
 
-/* ── File uploader ── */
+/* ── Metrics ──────────────────────────────────── */
+[data-testid="stMetric"] {
+    background: #18181b !important;
+    border: 1px solid #27272a !important;
+    border-radius: 10px !important;
+    padding: 12px 16px !important;
+}
+[data-testid="stMetricLabel"] {
+    font-family: 'DM Sans', sans-serif !important;
+    color: #71717a !important;
+    font-size: 0.78rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+[data-testid="stMetricValue"] {
+    font-family: 'Syne', sans-serif !important;
+    color: #e4e4e7 !important;
+    font-size: 1.4rem !important;
+}
+
+/* ── Expanders ────────────────────────────────── */
+[data-testid="stExpander"] {
+    background: #18181b !important;
+    border: 1px solid #27272a !important;
+    border-radius: 10px !important;
+}
+[data-testid="stExpander"] summary {
+    color: #a1a1aa !important;
+    font-family: 'DM Sans', sans-serif !important;
+}
+
+/* ── Progress bar ─────────────────────────────── */
+[data-testid="stProgressBar"] > div > div {
+    background: #eab308 !important;
+    border-radius: 99px !important;
+}
+[data-testid="stProgressBar"] > div {
+    background: #27272a !important;
+    border-radius: 99px !important;
+}
+
+/* ── File uploader ────────────────────────────── */
 [data-testid="stFileUploader"] {
-    border:        2px dashed rgba(124,58,237,0.4) !important;
-    border-radius: 14px !important;
-    background:    rgba(124,58,237,0.05) !important;
+    border: 1.5px dashed #3f3f46 !important;
+    border-radius: 12px !important;
+    background: #18181b !important;
+    transition: border-color 0.2s;
+}
+[data-testid="stFileUploader"]:hover {
+    border-color: #eab308 !important;
 }
 
-/* ── Scrollbar ── */
-::-webkit-scrollbar       { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #12122A; }
-::-webkit-scrollbar-thumb { background: #5B21B6; border-radius: 3px; }
+/* ── Alerts / Callouts ────────────────────────── */
+.stSuccess {
+    background: rgba(16,185,129,0.08) !important;
+    border: 1px solid rgba(16,185,129,0.25) !important;
+    border-radius: 8px !important;
+    color: #34d399 !important;
+}
+.stWarning {
+    background: rgba(234,179,8,0.08) !important;
+    border: 1px solid rgba(234,179,8,0.25) !important;
+    border-radius: 8px !important;
+    color: #fbbf24 !important;
+}
+.stError {
+    background: rgba(239,68,68,0.08) !important;
+    border: 1px solid rgba(239,68,68,0.25) !important;
+    border-radius: 8px !important;
+    color: #f87171 !important;
+}
+.stInfo {
+    background: rgba(59,130,246,0.08) !important;
+    border: 1px solid rgba(59,130,246,0.2) !important;
+    border-radius: 8px !important;
+    color: #93c5fd !important;
+}
+
+/* ── Divider ──────────────────────────────────── */
+hr { border-color: #27272a !important; }
+
+/* ── Scrollbar ────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #09090b; }
+::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #eab308; }
+
+/* ── Multiselect tags ─────────────────────────── */
+[data-testid="stMultiSelect"] span[data-baseweb="tag"] {
+    background: rgba(234,179,8,0.15) !important;
+    border: 1px solid rgba(234,179,8,0.3) !important;
+    color: #eab308 !important;
+    border-radius: 6px !important;
+}
+
+/* ── DataFrames ───────────────────────────────── */
+[data-testid="stDataFrame"] {
+    border: 1px solid #27272a !important;
+    border-radius: 10px !important;
+    overflow: hidden;
+}
+
+/* ── Spinner ──────────────────────────────────── */
+[data-testid="stSpinner"] {
+    color: #eab308 !important;
+}
+
+/* ── Main content padding ─────────────────────── */
+[data-testid="stMain"] > div {
+    padding-top: 2rem;
+}
 </style>
 """, unsafe_allow_html=True)
 
-# ── Sidebar ───────────────────────────────────────────────────────
+# ── Sidebar Navigation ────────────────────────────────────────────
 with st.sidebar:
-    # Branding
     st.markdown("""
-    <div style="text-align:center;padding:0 0 1rem;">
-        <div style="font-size:2.4rem;margin-bottom:4px;">🧠</div>
-        <div style="font-size:1.2rem;font-weight:700;color:#C4B5FD;letter-spacing:.5px;">DocMind</div>
-        <div style="font-size:0.72rem;color:#6B6B8A;margin-top:2px;">RAG · ChromaDB · GPT-4o</div>
+    <div style="padding: 0 0.5rem 1.5rem;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:0.25rem;">
+            <div style="width:32px;height:32px;background:#eab308;border-radius:8px;
+                        display:flex;align-items:center;justify-content:center;
+                        font-size:1rem;font-weight:900;color:#09090b;font-family:'Syne',sans-serif;">D</div>
+            <span style="font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;
+                         color:#fafafa;letter-spacing:-0.02em;">DocMind</span>
+        </div>
+        <p style="font-size:0.72rem;color:#52525b;margin:0;font-family:'DM Sans',sans-serif;
+                  letter-spacing:0.04em;text-transform:uppercase;">RAG · ChromaDB · RAGAS</p>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("<div style='height:1px;background:rgba(124,58,237,0.25);margin-bottom:1rem;'></div>",
-                unsafe_allow_html=True)
+    st.markdown("<div style='height:1px;background:#27272a;margin-bottom:1rem;'></div>", unsafe_allow_html=True)
 
-    page = st.radio(
-        "nav",
-        options=[
-            "📄  Upload",
-            "💬  Ask",
-            "📊  Evaluate",
-            "⚙️  Admin",
-        ],
-        label_visibility="collapsed",
-    )
+    nav_items = [
+        ("upload",   "↑",  "Upload",   "Ingest documents"),
+        ("ask",      "◈",  "Ask",      "Chat with your docs"),
+        ("evaluate", "◎",  "Evaluate", "RAGAS benchmarks"),
+        ("admin",    "⊙",  "Admin",    "System health"),
+    ]
+
+    for key, icon, label, sublabel in nav_items:
+        active = st.session_state.page == key
+        bg     = "rgba(234,179,8,0.12)" if active else "transparent"
+        border = "rgba(234,179,8,0.4)"  if active else "transparent"
+        color  = "#eab308" if active else "#71717a"
+        lcolor = "#e4e4e7" if active else "#52525b"
+
+        st.markdown(f"""
+        <div style="background:{bg};border:1px solid {border};border-radius:9px;
+                    padding:10px 14px;margin-bottom:6px;cursor:pointer;transition:all .15s ease;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:1.1rem;color:{color};font-family:'Syne',sans-serif;
+                             font-weight:700;line-height:1;">{icon}</span>
+                <div>
+                    <div style="font-family:'Syne',sans-serif;font-weight:600;
+                                font-size:0.88rem;color:{lcolor};">{label}</div>
+                    <div style="font-size:0.7rem;color:#3f3f46;">{sublabel}</div>
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button(label, key=f"nav_{key}", use_container_width=True,
+                     type="primary" if active else "secondary"):
+            st.session_state.page = key
+            st.rerun()
+
+    st.markdown("""
+    <style>
+    /* hide the visible button text since we use custom HTML above */
+    [data-testid="stSidebar"] .stButton > button {
+        position: absolute;
+        opacity: 0;
+        height: 0;
+        padding: 0;
+        margin: -54px 0 0 0;
+        width: 100%;
+        pointer-events: all;
+        cursor: pointer;
+    }
+    </style>
+    """, unsafe_allow_html=True)
 
     st.markdown("<div style='flex:1'></div>", unsafe_allow_html=True)
     st.markdown("""
-    <div style="position:absolute;bottom:1.5rem;left:1rem;right:1rem;text-align:center;">
-        <div style="font-size:0.7rem;color:#3D3D5C;line-height:1.6;">
-            FastAPI · ChromaDB · Redis<br>OpenAI · RAGAS · Streamlit
-        </div>
+    <div style="padding: 1rem 0.5rem 0;border-top:1px solid #27272a;margin-top:1rem;">
+        <p style="font-size:0.68rem;color:#3f3f46;text-align:center;font-family:'DM Sans',sans-serif;">
+            DocMind v0.1 · FastAPI + OpenAI
+        </p>
     </div>
     """, unsafe_allow_html=True)
 
-# ── Route ─────────────────────────────────────────────────────────
-if page == "📄  Upload":
+# ── Page routing ──────────────────────────────────────────────────
+_page = st.session_state.page
+
+if _page == "upload":
     from frontend.views.upload import render
-    render()
-elif page == "💬  Ask":
+elif _page == "ask":
     from frontend.views.ask import render
-    render()
-elif page == "📊  Evaluate":
+elif _page == "evaluate":
     from frontend.views.evaluation import render
-    render()
-elif page == "⚙️  Admin":
+elif _page == "admin":
     from frontend.views.admin import render
-    render()
+
+render()
