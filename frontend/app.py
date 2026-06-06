@@ -42,7 +42,7 @@ html, body, [data-testid="stApp"], [data-testid="stAppViewContainer"] {
 
 /* ── Typography ───────────────────────────────── */
 h1,h2,h3,h4 {
-    font-family: 'Syne', sans-serif !important;
+    font-family: 'Inter', sans-serif !important;
     letter-spacing: -0.02em;
 }
 
@@ -172,7 +172,7 @@ h1,h2,h3,h4 {
     letter-spacing: 0.05em;
 }
 [data-testid="stMetricValue"] {
-    font-family: 'Syne', sans-serif !important;
+    font-family: 'Inter', sans-serif !important;
     color: #e4e4e7 !important;
     font-size: 1.4rem !important;
 }
@@ -278,8 +278,8 @@ with st.sidebar:
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:0.25rem;">
             <div style="width:32px;height:32px;background:#eab308;border-radius:8px;
                         display:flex;align-items:center;justify-content:center;
-                        font-size:1rem;font-weight:900;color:#09090b;font-family:'Syne',sans-serif;">D</div>
-            <span style="font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;
+                        font-size:1rem;font-weight:900;color:#09090b;font-family:'Inter',sans-serif;">D</div>
+            <span style="font-family:'Inter',sans-serif;font-size:1.25rem;font-weight:800;
                          color:#fafafa;letter-spacing:-0.02em;">DocMind</span>
         </div>
         <p style="font-size:0.72rem;color:#52525b;margin:0;font-family:'DM Sans',sans-serif;
@@ -307,10 +307,10 @@ with st.sidebar:
         <div style="background:{bg};border:1px solid {border};border-radius:9px;
                     padding:10px 14px;margin-bottom:6px;cursor:pointer;transition:all .15s ease;">
             <div style="display:flex;align-items:center;gap:10px;">
-                <span style="font-size:1.1rem;color:{color};font-family:'Syne',sans-serif;
+                <span style="font-size:1.1rem;color:{color};font-family:'Inter',sans-serif;
                              font-weight:700;line-height:1;">{icon}</span>
                 <div>
-                    <div style="font-family:'Syne',sans-serif;font-weight:600;
+                    <div style="font-family:'Inter',sans-serif;font-weight:600;
                                 font-size:0.88rem;color:{lcolor};">{label}</div>
                     <div style="font-size:0.7rem;color:#3f3f46;">{sublabel}</div>
                 </div>
