@@ -1,0 +1,252 @@
+[
+  {
+    "question": "What is Retrieval-Augmented Generation?",
+    "ground_truth": "Retrieval-Augmented Generation (RAG) is a technique that combines information retrieval with language model generation. It retrieves relevant documents from a knowledge base and uses them as context to generate grounded, accurate answers.",
+    "doc_filename": null
+  },
+  {
+    "question": "What are the main components of a RAG system?",
+    "ground_truth": "The main components are: a document store or vector database, an embedding model to convert text to vectors, a retriever that finds relevant chunks, and a language model that generates answers from the retrieved context.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is chunking in the context of document Q&A?",
+    "ground_truth": "Chunking is the process of splitting large documents into smaller pieces before embedding them. This is necessary because embedding models have token limits and smaller chunks produce more precise retrieval results.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is the difference between fixed-size and recursive chunking?",
+    "ground_truth": "Fixed-size chunking splits text every N tokens regardless of content boundaries. Recursive chunking tries to split on natural boundaries like paragraphs and sentences first, only falling back to smaller units when needed. Recursive chunking preserves semantic integrity better.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is semantic chunking?",
+    "ground_truth": "Semantic chunking embeds every sentence and computes cosine similarity between adjacent sentences. When similarity drops below a threshold, a new chunk begins. This produces topically coherent chunks at the cost of more API calls during ingestion.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is ChromaDB used for?",
+    "ground_truth": "ChromaDB is an open-source, embedded vector database used to store document chunk embeddings alongside metadata. It supports cosine similarity search using HNSW indexing and persists data to disk without requiring a separate server.",
+    "doc_filename": null
+  },
+  {
+    "question": "What embedding model does the system use?",
+    "ground_truth": "The system uses OpenAI's text-embedding-3-small model by default, which produces 1536-dimensional vectors and costs $0.02 per million tokens.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is semantic caching and why is it useful?",
+    "ground_truth": "Semantic caching stores embeddings of past queries in Redis. When a new query has cosine similarity above a threshold with a cached query, the stored answer is returned without calling the LLM. This saves cost and reduces latency for repeated or rephrased questions.",
+    "doc_filename": null
+  },
+  {
+    "question": "What RAGAS metrics does the evaluation suite measure?",
+    "ground_truth": "The evaluation suite measures four metrics: faithfulness (hallucination resistance), answer relevancy (whether answers are on-topic), context precision (signal-to-noise ratio of retrieved chunks), and context recall (whether retrieved context covers all needed information).",
+    "doc_filename": null
+  },
+  {
+    "question": "What does faithfulness measure in RAGAS?",
+    "ground_truth": "Faithfulness measures whether every claim in the generated answer can be found in the retrieved context. A low faithfulness score indicates the LLM is hallucinating facts not present in the documents.",
+    "doc_filename": null
+  },
+  {
+    "question": "What does context precision measure?",
+    "ground_truth": "Context precision measures what fraction of the retrieved chunks were actually useful for answering the question. A low score means the retriever is bringing in irrelevant noise alongside the relevant information.",
+    "doc_filename": null
+  },
+  {
+    "question": "What does context recall measure?",
+    "ground_truth": "Context recall measures whether the retrieved context covers all the information needed to answer the question, as defined by the ground-truth answer. A low score means the retriever is missing key information.",
+    "doc_filename": null
+  },
+  {
+    "question": "Why is temperature set to 0 for document Q&A?",
+    "ground_truth": "Temperature 0 makes the LLM deterministic and factual. For document Q&A we want precise, grounded answers that exactly reflect what is in the documents. Higher temperature introduces creativity and variation which can lead to hallucination.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is the purpose of chunk overlap?",
+    "ground_truth": "Chunk overlap reuses a portion of tokens from the end of one chunk at the beginning of the next. This prevents information loss at chunk boundaries where a sentence or concept might otherwise be split across two non-overlapping chunks.",
+    "doc_filename": null
+  },
+  {
+    "question": "How does the system handle PDF files?",
+    "ground_truth": "PDF files are loaded using pypdf, which extracts text page by page. Each page's text is preserved with its page number so that retrieved chunks can be cited with accurate page references in the final answer.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is HNSW indexing?",
+    "ground_truth": "HNSW (Hierarchical Navigable Small World) is a graph-based approximate nearest neighbor index used by ChromaDB. Each vector is a node connected to its approximate nearest neighbors. Search navigates the graph in O(log n) time instead of brute-force O(n), making it fast for large collections.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is L2 normalisation and why is it applied to embeddings?",
+    "ground_truth": "L2 normalisation divides each embedding vector by its Euclidean norm, producing a unit vector. When vectors are L2-normalised, cosine similarity becomes equivalent to a dot product, which many vector databases can compute faster.",
+    "doc_filename": null
+  },
+  {
+    "question": "How does the ingestion pipeline handle large files?",
+    "ground_truth": "The ingestion pipeline runs in a thread pool executor so the FastAPI event loop is not blocked. CPU-bound operations (chunking) and I/O-bound operations (PDF parsing, API calls) all run in background threads, keeping the API responsive to other requests.",
+    "doc_filename": null
+  },
+  {
+    "question": "What happens when a document is deleted?",
+    "ground_truth": "When a document is deleted, all its chunk embeddings are removed from ChromaDB using the doc_id metadata filter, and the document record is deleted from the Redis document store. This ensures no orphaned data remains.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is the purpose of the document store in Redis?",
+    "ground_truth": "The Redis document store tracks document-level metadata: filename, upload status (pending/processing/ready/failed), chunk count, page count, upload time, and file size. ChromaDB stores chunk-level vector data; Redis tracks the document registry.",
+    "doc_filename": null
+  },
+  {
+    "question": "Why is ingestion performed as a background task?",
+    "ground_truth": "Ingestion is performed as a FastAPI background task so the upload endpoint can return immediately with status=processing. Large PDFs can take 10-30 seconds to chunk and embed. Running this synchronously would block the HTTP connection and cause timeouts.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is the maximum file size allowed?",
+    "ground_truth": "The maximum file size is configurable via the MAX_UPLOAD_SIZE_MB environment variable, defaulting to 50MB. Files exceeding this limit receive a 413 HTTP error.",
+    "doc_filename": null
+  },
+  {
+    "question": "How are citations generated in the answer?",
+    "ground_truth": "Citations come from the retrieved SearchResult objects. Each result contains the source filename, page number, chunk index, and similarity score. The system prompt instructs the LLM to cite sources inline using [Page N, filename] notation. Citations are emitted as SSE events before the answer stream begins.",
+    "doc_filename": null
+  },
+  {
+    "question": "What SSE event types does the query endpoint emit?",
+    "ground_truth": "The query endpoint emits six event types: citation (one per retrieved chunk, emitted before the answer), delta (streaming text tokens), metadata (cache status and source list), cost (token usage and USD cost), error (on failure), and done (stream complete).",
+    "doc_filename": null
+  },
+  {
+    "question": "What is Server-Sent Events (SSE)?",
+    "ground_truth": "Server-Sent Events is an HTTP-based protocol for server-to-client streaming. The connection stays open and the server pushes data chunks prefixed with 'data:'. Unlike WebSockets, SSE is unidirectional (server to client only), works through all proxies, and auto-reconnects on network drops.",
+    "doc_filename": null
+  },
+  {
+    "question": "Why use SSE instead of WebSockets for streaming answers?",
+    "ground_truth": "Document Q&A streaming is one-directional: the server streams tokens to the client. SSE is perfectly suited for this. WebSockets are bidirectional and add unnecessary complexity. SSE also works through corporate proxies and firewalls that often block WebSocket upgrades.",
+    "doc_filename": null
+  },
+  {
+    "question": "How does the cost tracking system work?",
+    "ground_truth": "The cost tracker records prompt_tokens and completion_tokens from the OpenAI stream using stream_options include_usage. It computes USD cost using per-million-token rates and stores session totals and daily totals in Redis using atomic pipeline writes.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is stream_options include_usage?",
+    "ground_truth": "stream_options with include_usage=True is an OpenAI streaming API parameter that causes token counts to be included in the final streaming chunk. Without this parameter, streaming responses do not return token counts, making cost calculation impossible.",
+    "doc_filename": null
+  },
+  {
+    "question": "How does dependency injection work in this FastAPI application?",
+    "ground_truth": "All shared resources (Redis pool, OpenAI client, vector store) are created once using @lru_cache singleton factories in dependencies.py. Route handlers declare these as Depends() parameters. FastAPI resolves and injects them automatically. In tests, Depends can be overridden with mock implementations.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is the purpose of the @lru_cache decorator on service factories?",
+    "ground_truth": "The @lru_cache(maxsize=1) decorator ensures each factory function (like get_redis_pool, get_vector_store) creates its expensive resource only once for the entire process lifetime. Without it, a new connection pool or ChromaDB client would be created for every request.",
+    "doc_filename": null
+  },
+  {
+    "question": "How does Railway deployment work?",
+    "ground_truth": "Railway reads railway.toml for deployment configuration. It builds the Docker image using the Dockerfile, sets environment variables from the Railway dashboard, provisions a Redis add-on, and provides a public HTTPS URL. The RAILWAY_PUBLIC_DOMAIN environment variable is set automatically.",
+    "doc_filename": null
+  },
+  {
+    "question": "What does the health check endpoint verify?",
+    "ground_truth": "The /admin/health endpoint checks three external dependencies: Redis (via PING command), ChromaDB (via collection count), and OpenAI (via models list API call). It returns status=ok if all three are reachable, or status=degraded if any fails.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is structlog and why is it used?",
+    "ground_truth": "Structlog is a structured logging library that produces machine-parseable log entries with consistent key-value fields. In development it renders pretty coloured output. In production it emits JSON lines that can be shipped to Datadog, CloudWatch, or Grafana Loki for aggregation and alerting.",
+    "doc_filename": null
+  },
+  {
+    "question": "How does the chunking strategy affect retrieval quality?",
+    "ground_truth": "Smaller chunks produce higher precision retrieval (less noise) but may miss cross-boundary context. Larger chunks capture more context but may retrieve irrelevant text. Recursive chunking preserves sentence boundaries, improving both precision and recall compared to fixed-size splitting.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is the context window budget in the retrieval pipeline?",
+    "ground_truth": "The retrieval pipeline assembles context chunks until the MAX_CONTEXT_TOKENS budget (default 6000 tokens) is reached. Chunks are added in similarity order. Once the budget is exhausted, remaining chunks are excluded even if they were retrieved, preventing context window overflow.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is the top_k parameter?",
+    "ground_truth": "top_k controls how many chunks are retrieved from ChromaDB for each query. A higher top_k improves recall but reduces precision and uses more context window tokens. The default is 5. It can be overridden per request in the QueryRequest body.",
+    "doc_filename": null
+  },
+  {
+    "question": "How does the system prompt prevent hallucination?",
+    "ground_truth": "The system prompt explicitly instructs the LLM to only use information from the provided context, to cite sources using page numbers and filenames, and to say a specific phrase if the answer is not in the documents. These constraints prevent the model from using outside knowledge.",
+    "doc_filename": null
+  },
+  {
+    "question": "How does the embedding cache work?",
+    "ground_truth": "The Embedder class maintains an in-memory dictionary keyed by MD5 hash of the text. Before making an API call, it checks the cache. Cache hits return immediately without network I/O. This eliminates redundant API calls when the same text appears in multiple documents.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is exponential backoff retry and when is it applied?",
+    "ground_truth": "Exponential backoff retry waits progressively longer between retry attempts: 2s, 4s, 8s, etc. It is applied to all OpenAI API calls (embeddings and completions) using the tenacity library. This handles transient rate-limit errors and temporary API unavailability without crashing.",
+    "doc_filename": null
+  },
+  {
+    "question": "What does upsert mean in the context of ChromaDB?",
+    "ground_truth": "Upsert means insert-or-update: if a document with the given ID already exists it is updated, otherwise it is inserted. Using upsert instead of insert makes document re-ingestion idempotent. The same PDF can be uploaded multiple times without creating duplicate chunks.",
+    "doc_filename": null
+  },
+  {
+    "question": "How are chunk IDs generated in ChromaDB?",
+    "ground_truth": "Chunk IDs are generated as a combination of doc_id and chunk_index: '{doc_id}__chunk_{chunk_index}'. This format makes IDs deterministic and human-readable. It also ensures that re-ingesting the same document overwrites existing chunks via upsert.",
+    "doc_filename": null
+  },
+  {
+    "question": "What file formats does the document loader support?",
+    "ground_truth": "The document loader supports PDF (.pdf), plain text (.txt, .md, .rst), and Word documents (.docx). PDFs are processed with pypdf preserving page numbers. Text files are split into virtual pages of 500 words. DOCX files are processed with python-docx.",
+    "doc_filename": null
+  },
+  {
+    "question": "Why is the retrieval pipeline using an AsyncEmbedder instead of the regular Embedder?",
+    "ground_truth": "The AsyncEmbedder uses AsyncOpenAI and async/await so it runs within the FastAPI event loop without blocking. The regular synchronous Embedder is only used during ingestion where it runs in a thread pool executor. Using async embedding at query time allows multiple concurrent queries to be served.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is the purpose of the RequestLoggingMiddleware?",
+    "ground_truth": "The RequestLoggingMiddleware generates a unique request_id UUID for every HTTP request, attaches it to request.state for use in route handlers, logs method, path, status code, and duration_ms for every request, and returns the request_id in the X-Request-ID response header for client-side correlation.",
+    "doc_filename": null
+  },
+  {
+    "question": "How does the RAGAS evaluation run without human annotators?",
+    "ground_truth": "RAGAS uses an LLM-as-judge approach. It sends the question, generated answer, retrieved contexts, and ground truth to GPT-4 which scores each metric. This eliminates the need for human annotators while still measuring meaningful quality dimensions.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is the difference between context precision and context recall?",
+    "ground_truth": "Context precision measures the signal-to-noise ratio of retrieval: how many retrieved chunks were actually useful. Context recall measures coverage: whether the retrieved chunks contained all information needed to answer the question. High precision with low recall means you get good chunks but miss some. High recall with low precision means you find everything but also retrieve a lot of noise.",
+    "doc_filename": null
+  },
+  {
+    "question": "How does the doc_ids filter work in the query endpoint?",
+    "ground_truth": "The QueryRequest accepts an optional doc_ids list. When provided, the vector search is restricted to chunks whose metadata doc_id field matches one of the provided IDs using ChromaDB's where filter. This allows users to ask questions scoped to specific uploaded documents.",
+    "doc_filename": null
+  },
+  {
+    "question": "What Docker services does docker-compose.yml define?",
+    "ground_truth": "The docker-compose.yml defines three services: redis (Redis 7 Alpine for semantic cache and cost tracking), backend (FastAPI application), and frontend (Streamlit application). Redis has a health check so the backend only starts after Redis is ready.",
+    "doc_filename": null
+  },
+  {
+    "question": "What is the Railway platform and how is it used for deployment?",
+    "ground_truth": "Railway is a cloud deployment platform that builds and hosts Docker containers with automatic HTTPS, environment variable management, and add-on services like Redis. The application deploys by pushing to the Railway CLI or connecting a GitHub repository. Railway automatically sets RAILWAY_PUBLIC_DOMAIN and RAILWAY_ENVIRONMENT.",
+    "doc_filename": null
+  },
+  {
+    "question": "How does the Streamlit frontend consume the SSE stream?",
+    "ground_truth": "The Streamlit frontend uses requests.get with stream=True to open the SSE connection. It iterates over iter_content with chunk_size=None to receive data as it arrives, accumulates it in a buffer, splits on newlines, parses lines starting with 'data:', and dispatches each event by type to update the UI.",
+    "doc_filename": null
+  }
+]

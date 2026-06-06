@@ -1,0 +1,73 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- Project-specific .gitignore for docs_qa_app ---
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+instance/
+
+# Build / packaging artifacts
+build/
+dist/
+*.egg-info/
+pip-wheel-metadata/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Logs and runtime files
+*.log
+logs/
+
+# Database / local state
+*.sqlite3
+*.db
+
+chroma_db/
+
+# IDE/editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Project temporary files
+temp/
+output/
+*.pdf
+
+# Docker/local compose overrides (keep canonical infra files in repo)
+docker-compose.override.yml
+docker-compose.*.local.yml
+
+# Python local caches
+__pypackages__/
+.mypy_cache/
+
+# Keep this repo clean from accidental node installs
+node_modules/
+
+# End of project-specific ignores

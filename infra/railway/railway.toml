@@ -1,0 +1,32 @@
+# railway.toml
+# ─────────────────────────────────────────────────────────────────
+# Railway deployment configuration.
+#
+# Deploy:
+#   railway login
+#   railway init
+#   railway up
+#
+# Environment variables to set in Railway dashboard:
+#   OPENAI_API_KEY     (required)
+#   REDIS_URL          (auto-set by Railway Redis add-on)
+#   RAILWAY_ENVIRONMENT=production
+
+[build]
+builder = "dockerfile"
+dockerfilePath = "infra/docker/Dockerfile.backend"
+
+[deploy]
+startCommand = "uvicorn backend.main:app --host 0.0.0.0 --port $PORT --workers 2"
+healthcheckPath = "/admin/health"
+healthcheckTimeout = 30
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3
+
+[[services]]
+name = "backend"
+
+[[services]]
+name = "frontend"
+dockerfilePath = "infra/docker/Dockerfile.frontend"
+startCommand = "streamlit run frontend/app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true"
