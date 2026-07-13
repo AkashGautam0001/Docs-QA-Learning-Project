@@ -289,30 +289,32 @@ with st.sidebar:
 
     st.markdown("<div style='height:1px;background:#27272a;margin-bottom:1rem;'></div>", unsafe_allow_html=True)
 
+    # (icon_emoji, icon_bg_color, label, sublabel)
     nav_items = [
-        ("upload",   "↑",  "Upload",   "Ingest documents"),
-        ("ask",      "◈",  "Ask",      "Chat with your docs"),
-        ("evaluate", "◎",  "Evaluate", "RAGAS benchmarks"),
-        ("admin",    "⊙",  "Admin",    "System health"),
+        ("upload",   "📤", "#2563eb", "Upload",   "Ingest documents"),
+        ("ask",      "💬", "#7c3aed", "Ask",       "Chat with your docs"),
+        ("evaluate", "📊", "#059669", "Evaluate",  "RAGAS benchmarks"),
+        ("admin",    "⚙️", "#dc2626", "Admin",     "System health"),
     ]
 
-    for key, icon, label, sublabel in nav_items:
-        active = st.session_state.page == key
-        bg     = "rgba(234,179,8,0.12)" if active else "transparent"
-        border = "rgba(234,179,8,0.4)"  if active else "transparent"
-        color  = "#eab308" if active else "#71717a"
-        lcolor = "#e4e4e7" if active else "#52525b"
+    for key, icon, icon_bg, label, sublabel in nav_items:
+        active  = st.session_state.page == key
+        row_bg  = "rgba(234,179,8,0.10)" if active else "transparent"
+        border  = "rgba(234,179,8,0.35)" if active else "rgba(255,255,255,0.04)"
+        lcolor  = "#e4e4e7"              if active else "#71717a"
 
         st.markdown(f"""
-        <div style="background:{bg};border:1px solid {border};border-radius:9px;
-                    padding:10px 14px;margin-bottom:6px;cursor:pointer;transition:all .15s ease;">
+        <div style="background:{row_bg};border:1px solid {border};border-radius:10px;
+                    padding:8px 12px 8px 8px;margin-bottom:5px;
+                    cursor:pointer;transition:all .15s ease;">
             <div style="display:flex;align-items:center;gap:10px;">
-                <span style="font-size:1.1rem;color:{color};font-family:'Inter',sans-serif;
-                             font-weight:700;line-height:1;">{icon}</span>
+                <div style="width:36px;height:36px;background:{icon_bg};border-radius:9px;
+                            display:flex;align-items:center;justify-content:center;
+                            font-size:1.05rem;flex-shrink:0;">{icon}</div>
                 <div>
                     <div style="font-family:'Inter',sans-serif;font-weight:600;
-                                font-size:0.88rem;color:{lcolor};">{label}</div>
-                    <div style="font-size:0.7rem;color:#3f3f46;">{sublabel}</div>
+                                font-size:0.88rem;color:{lcolor};line-height:1.2;">{label}</div>
+                    <div style="font-size:0.7rem;color:#3f3f46;margin-top:1px;">{sublabel}</div>
                 </div>
             </div>
         </div>
@@ -325,16 +327,16 @@ with st.sidebar:
 
     st.markdown("""
     <style>
-    /* hide the visible button text since we use custom HTML above */
+    /* Overlay the invisible button on top of the HTML card above it */
     [data-testid="stSidebar"] .stButton > button {
-        position: absolute;
-        opacity: 0;
-        height: 0;
-        padding: 0;
-        margin: -54px 0 0 0;
-        width: 100%;
+        position:       absolute;
+        opacity:        0;
+        height:         0;
+        padding:        0;
+        margin:         -52px 0 0 0;
+        width:          100%;
         pointer-events: all;
-        cursor: pointer;
+        cursor:         pointer;
     }
     </style>
     """, unsafe_allow_html=True)

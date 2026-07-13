@@ -50,6 +50,17 @@ class RAGASEvaluator:
         Returns EvalReport with aggregate scores + per-question breakdown.
         """
         try:
+            # ragas 0.4.x imports ChatVertexAI from langchain_community at module load
+            # time, but langchain-community 0.4+ removed that path. Patch it before
+            # ragas loads so the import succeeds (we never actually use Vertex AI).
+            import sys
+            from types import ModuleType
+            _vc_path = "langchain_community.chat_models.vertexai"
+            if _vc_path not in sys.modules:
+                _fake = ModuleType(_vc_path)
+                _fake.ChatVertexAI = type("ChatVertexAI", (), {})  # type: ignore[attr-defined]
+                sys.modules[_vc_path] = _fake
+
             from ragas import evaluate as ragas_evaluate
             from ragas.metrics import (
                 faithfulness,
@@ -58,8 +69,8 @@ class RAGASEvaluator:
                 context_recall,
             )
             from datasets import Dataset
-        except ImportError:
-            raise ImportError("pip install ragas datasets")
+        except ImportError as exc:
+            raise ImportError("pip install ragas datasets") from exc
 
         logger.info("eval_start", n_questions=len(questions))
 
